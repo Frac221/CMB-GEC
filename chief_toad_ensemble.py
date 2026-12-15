@@ -1,4 +1,3 @@
-"""Сравнение CHIEF, TOAD и среднего их баллов на сохранённых парах."""
 import argparse
 import csv
 import json
@@ -30,7 +29,6 @@ def main():
     test_rows = selected(args)
     primary = chief["primary_candidates"]
     bags, refs, encoder_id = load_bags(Path("features"), test_rows, 256)
-    # Берём тот же список дополнительных слайдов CHIEF и повторяем сетку патчей.
     args.out.mkdir(exist_ok=False, parents=True)
     pending = [row for row in primary if not (args.features / (row["slide_id"]+".pt")).is_file()]
     if pending:
@@ -66,7 +64,6 @@ def main():
                 old = historic["pairs"][len(ensemble)]
                 assert left["credit"] == old["credit"]
                 assert all(abs(left[k]-old[k]) < 0.0001 for k in ("positive_score","negative_score"))
-            # Равные веса заданы заранее и не подбираются по тестовым парам.
             positive = mean((left["positive_score"],right["positive_score"]))
             negative = mean((left["negative_score"],right["negative_score"]))
             credit = 1 if positive>negative else 0 if positive<negative else .5
