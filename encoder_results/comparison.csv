@@ -1,0 +1,4 @@
+﻿model,status,pairs,credits,pairwise_auc,patches,seconds,revision
+ResNet-50,completed,12,8,0.6666666666666666,1287,2.6,b54c91bbf87c9ac5146a3ae978e1b8458c27fd9fee99ed1c73f7a855f69fcbeb
+UNI2-h,gated_access_required,0,,,0,,d517a8dd47902dd7c308b3c36f63bce47e7b9a43
+Virchow2,gated_access_required,0,,,0,,3158645804b69e3f3bc4439d4116edddf0840a72

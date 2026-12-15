@@ -1,0 +1,3 @@
+﻿pipeline,slides,patches,pairs,credits,pairwise_auc
+ResNet-50 + BinaryTOAD,9,1287,12,8,0.6666666666666666
+CHIEF + logistic regression,9,1287,12,11,0.9166666666666666

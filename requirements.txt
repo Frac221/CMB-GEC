@@ -1,0 +1,12 @@
+# Python 3.12.5, Windows x64, CPU. TOAD и CHIEF
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.15.0+cpu
+torchvision==0.29.2+cpu
+numpy==2.5.4
+pillow==13.0.0
+scikit-learn==1.9.1
+openslide-python==1.4.7
+openslide-bin==4.0.1.2
+PyYAML==6.0.4
+addict==2.4.0
+timm==0.5.4

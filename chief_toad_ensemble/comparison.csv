@@ -1,0 +1,7 @@
+﻿training,model,pairs,credits,pairwise_auc,training_patients
+metastases_only,TOAD,12,8,0.6666666666666666,5
+metastases_only,CHIEF,12,11,0.9166666666666666,5
+metastases_only,Ensemble,12,11,0.9166666666666666,5
+with_primary_candidates,TOAD,12,10,0.8333333333333334,19
+with_primary_candidates,CHIEF,12,12,1.0,19
+with_primary_candidates,Ensemble,12,12,1.0,19

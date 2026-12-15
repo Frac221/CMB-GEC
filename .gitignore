@@ -1,0 +1,30 @@
+# Только перечисленные ниже файлы. Слайды, реестры, индивидуальные результаты,
+# коды пациентов, веса, журналы и новые файлы по умолчанию остаются локально.
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/main.tex
+!/Research_report_RU.pdf
+!/toad_binary.py
+!/toad_patch_benchmark.py
+!/encoder_benchmark.py
+!/chief_benchmark.py
+!/chief_primary_experiment.py
+!/chief_toad_ensemble.py
+!/ensemble_50_50.py
+!/qwen_results.py
+!/qwen_evidence.py
+!/qwen_results_v2.py
+!/qwen_topics.py
+!/QWEN_V2.md
+!/comparison_v2.csv
+!/holdout_summary.csv
+!/chief_primary_experiment/
+!/chief_primary_experiment/comparison.csv
+!/chief_results/
+!/chief_results/comparison.csv
+!/chief_toad_ensemble/
+!/chief_toad_ensemble/comparison.csv
+!/encoder_results/
+!/encoder_results/comparison.csv
