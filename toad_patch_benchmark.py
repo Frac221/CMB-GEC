@@ -31,8 +31,6 @@ def load_bags(folder, rows, limit):
 
 
 def preview(path, arms, target, sample_count):
-    # На обзоре рисуем все позиции, а под ним показываем выборку реальных патчей.
-    # Цветные контуры отображают покрытие и не являются разметкой опухоли.
     with openslide.OpenSlide(str(path)) as slide:
         width, height = slide.dimensions
         overview = slide.get_thumbnail((720, 420)).convert("RGB")
@@ -115,7 +113,6 @@ def main():
     a, meta_a, encoder_a = load_bags(args.features_a, rows, 256)
     args.out.mkdir(parents=True, exist_ok=True)
     if args.mode == "preview":
-        # Обзоры A доступны сразу. Когда B готов, добавляем его в те же листы.
         meta_b = None
         if args.features_b.exists():
             _, meta_b, encoder_b = load_bags(args.features_b, rows, 1024)
@@ -142,7 +139,6 @@ def main():
     negatives = sorted(pid for pid, label in patient_labels.items() if label == "0")
     if min(len(positives), len(negatives)) < 2:
         raise ValueError("Для парного разбиения нужны хотя бы два пациента каждого класса")
-    # Оба пациента в каждой паре оцениваются одной моделью.
     pairs = list(product(positives, negatives))
     result_a = evaluate(rows, a, pairs, args)
     result_b = evaluate(rows, b, pairs, args)
