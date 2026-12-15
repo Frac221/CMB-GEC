@@ -1,4 +1,3 @@
-"""CHIEF versus ResNet-50 + TOAD on identical SVS regions and patient pairs."""
 import argparse
 from collections import Counter
 import csv
@@ -30,7 +29,6 @@ def models(repo):
     from models.CHIEF import CHIEF
     from models.ctran import ctranspath
 
-    # Официальный конструктор ищет Text_emdding.pth относительно корня репозитория.
     previous = Path.cwd()
     try:
         os.chdir(repo)
@@ -71,8 +69,6 @@ def embed_slides(refs, args, encoder, aggregator):
             features = torch.cat(chunks)
             if features.shape != (len(ref["coords"]), 768) or not features.isfinite().all():
                 raise ValueError(f"Некорректные признаки CTransPath: {sid}")
-            # Эквивалент официального WSI_feature. Он вычисляется до прибавления
-            # признаков органа. Диагноз и орган забора в модель не передаются.
             attention, _ = aggregator.attention_net(features)
             vector = attention.T.softmax(dim=1) @ features
             if vector.shape != (1, 768) or not vector.isfinite().all():
@@ -83,7 +79,6 @@ def embed_slides(refs, args, encoder, aggregator):
 
 
 def train_linear(rows, bags, _args):
-    # В каждом разбиении учим только бинарную линейную голову на пяти пациентах.
     patient_size = Counter(row["patient_id"] for row in rows)
     classifier = LogisticRegression(C=1.0, max_iter=1000)
     classifier.fit(
