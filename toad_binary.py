@@ -30,7 +30,6 @@ def read_csv(path):
 
 
 def registry(a):
-    # В реестре остаются все образцы: эксперт может подтвердить и нетипичную локализацию.
     rows = []
     for r in read_csv(a.csv):
         if r["TCIA_Collection"] != "CMB-GEC":
@@ -66,7 +65,6 @@ def selected(a):
 
 
 def extract(a, rows):
-    # Слой layer3 даёт 1024 признака. Комплект весов загружается один раз.
     base = resnet50(weights=None if a.encoder else ResNet50_Weights.IMAGENET1K_V1)
     if a.encoder:
         base.load_state_dict(torch.load(a.encoder, weights_only=True,map_location="cpu"))
@@ -78,7 +76,6 @@ def extract(a, rows):
         sid = r["slide_id"]
         dest = a.features / (sid+".pt")
         with openslide.OpenSlide(str(a.slides/(sid+".svs"))) as slide, torch.inference_mode():
-            # Сетка в физических единицах: 256 пикселей при 0.5 мкм/пиксель.
             w,h = slide.dimensions
             dx,dy = [max(1,round(128/float(slide.properties["openslide.mpp-"+k]))) for k in ("x","y")]
             thumb = np.asarray(slide.get_thumbnail((1024,1024)).convert("RGB"), dtype=int)
@@ -87,7 +84,6 @@ def extract(a, rows):
                       if mask[int((y+dy/2)*mask.shape[0]/h), int((x+dx/2)*mask.shape[1]/w)]]
             if not coords:
                 raise ValueError(f"Нет ткани: {sid}")
-            # Сохраняем координаты для воспроизведения и сравнения моделей.
             coords = [coords[i] for i in np.linspace(0,len(coords)-1,min(len(coords),a.tiles),dtype=int)]
             parts = []
             for start in range(0,len(coords),16):
@@ -120,12 +116,10 @@ class BinaryTOAD(nn.Module):
 
 
 def fit(rows,bags,a):
-    # Каждый запуск, в том числе каждый блок проверки, получает новые веса.
     torch.manual_seed(a.seed)
     model = BinaryTOAD(bags[rows[0]["slide_id"]].shape[1]).to(a.device)
     opt = torch.optim.AdamW(model.parameters(),lr=a.lr)
     counts = Counter(r["patient_id"] for r in rows)
-    # Усредняем вклад внутри пациента, чтобы повторные слайды не повышали его вес.
     for epoch in range(a.epochs):
         opt.zero_grad()
         for r in rows:
@@ -165,7 +159,6 @@ def run(a):
             torch.save(dict(model="BinaryTOAD-v1",state_dict=model.state_dict(),config=config,
                             training_rows=[(r["patient_id"],r["slide_id"],r["label"]) for r in rows]),stream)
         return
-    # Пациент целиком исключается до обучения. Итоговый чекпойнт здесь не используется.
     from sklearn.metrics import roc_auc_score, confusion_matrix
     predictions = []
     for pid,label in sorted(patients.items()):
