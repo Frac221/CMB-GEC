@@ -13,7 +13,6 @@ class Evidence:
         def hashes():
             return {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
         self.hashes=hashes()
-        # Первая версия проверяет все баллы, AUC, наборы пар и среднее ансамбля.
         self.cards=evidence(folder)
         with paths[0].open(encoding='utf-8-sig',newline='') as f:
             table=list(csv.DictReader(f))
@@ -39,7 +38,6 @@ class Evidence:
                     group=p['train_patients']
                     check(isinstance(group,list) and len(group)==len(set(group))==n and ids.isdisjoint(group),
                           f'Неверный состав обучения {key}, пара {i}')
-        # Проверяем совпадение обучающих групп у обоих компонентов ансамбля.
         for mode in MODES:
             groups=[]
             for model in MODELS[:2]:
@@ -54,7 +52,6 @@ class Evidence:
                   f'Ансамбль {"выше" if d>0 else "ниже"} CHIEF на {abs(d):g} балла.')
             self.cards[mode+'.leaders']=(f'{MODES[mode]}. Первое место по сумме баллов — {leaders}. '
                  f'{text} [comparison.csv, строки {lines}]')
-            # Вывод и исходные значения всегда приходят вместе, в том числе при ничьей.
             results=', '.join(f'{LABEL[m]} {vals[m]:g}/{self.rows[mode+"."+m][1]} '
                               f'(AUC {vals[m]/self.rows[mode+"."+m][1]:.3f})' for m in MODELS)
             self.cards[mode+'.summary']=(f'{MODES[mode]}. Первое место — {leaders}. {results}. '
