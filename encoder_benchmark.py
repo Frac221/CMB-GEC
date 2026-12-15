@@ -1,4 +1,3 @@
-"""Общий парный бенчмарк на координатах исходного прогона A."""
 import argparse
 import csv
 import json
@@ -39,12 +38,10 @@ def extract(name, revision, refs, args):
             with openslide.OpenSlide(str(args.slides/(sid+".svs"))) as slide:
                 for start in range(0,len(ref["coords"]),args.batch):
                     coords = ref["coords"][start:start+args.batch]
-                    # Все энкодеры получают участки одной ткани в одной системе координат.
                     images = [transform(slide.read_region(xy,0,ref["patch_level0"]).convert("RGB"))
                               for xy in coords]
                     out = net(torch.stack(images).to(args.device))
                     if name == "Virchow2":
-                        # Пропускаем четыре регистровых токена после CLS.
                         out = torch.cat((out[:,0],out[:,5:].mean(dim=1)),dim=1)
                     chunks.append(out.cpu())
             bag = torch.cat(chunks)
