@@ -1,4 +1,3 @@
-"""CHIEF: влияние добавления вероятных первичных срезов на проверку по метастазам."""
 import argparse
 from collections import Counter
 import csv
@@ -40,7 +39,6 @@ def primary_candidates(args, metastases):
 
 
 def reference_for(path):
-    # Повторяем сетку A: участок 128 мкм, маска ткани и максимум 256 позиций.
     with openslide.OpenSlide(str(path)) as slide:
         width, height = slide.dimensions
         dx, dy = [max(1, round(128 / float(slide.properties["openslide.mpp-" + axis])))
@@ -86,7 +84,6 @@ def main():
     assert hashes == historical["weights_sha256"], "Отличаются веса CHIEF"
     args.out.mkdir(exist_ok=False, parents=True)
     bags = {}
-    # Вектор каждого слайда вычисляем один раз и переиспользуем во всех разбиениях.
     for sid, ref in refs.items():
         bags.update(embed_slides({sid: ref}, args, encoder, aggregator))
     results = {}
