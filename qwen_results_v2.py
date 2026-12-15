@@ -27,13 +27,11 @@ def modes_in(q):
     return [M0 if only else M1]
 
 def clauses(q):
-    # Не разрываем перечисление моделей и два кода одной пары.
     parts=re.split(r'[;?!\n]+|\.\s+|,\s*(?:а|но)\s+|\s+и\s+(?=(?:како|кака|каки|сколько|укажи|назови|есть ли|что |почему|кто |(?:его |ее |их )?(?:точност|внешн|чувствител|специфич|возраст|стоимост|прогноз|время|веса |число обуч|размер обуч|доверительн|морфолог|причин|внутрен|парн\w* auc)))',q)
     result=[]
     for p in parts:
         p=p.strip(' ,.')
         if not p: continue
-        # Уточнение формата ответа относится к предыдущему предложению.
         if result and re.match(r'(перечисли|укажи|назови|сравни) (?:всех|оба|обе|все три)',p):
             result[-1]+=' '+p
         else:result.append(p)
@@ -107,7 +105,6 @@ def validate_coverage(needs,chosen,db):
                   'Неполный ответ или нет источника для '+key)
 
 def answer(question,tags,db):
-    # План для каждой части. Вывод разрешён только по ключам из проверенного хранилища.
     check(tags and all(t in TOPICS for t in tags),'Некорректные темы')
     q=question.lower().replace('ё','е')
     parts=clauses(q)
@@ -159,9 +156,7 @@ def answer(question,tags,db):
                     if contradiction(part,'pair',db,mode,[m],credit): notice(f'{MODES[mode]}, {LABEL[m]}. Утверждение о правильном порядке не подтверждается.')
                     use(key)
             continue
-        # Явные признаки страхуют от пропуска темы классификатором.
         tasks=[]
-        # При конфликте с классификатором явная метрика имеет приоритет.
         if has(r'\bвес|усредн|как.*сформирован|доля.*ансамбл'):tasks.append('weights')
         if has(r'(пациент|человек|чел\.|размер|выборк).*(обуч|тренир)|(?:обуч|тренир).*(пациент|человек|выборк)|обучающ.*набор') and not has('тестов'):tasks.append('train')
         if has(r'правил|засчитыва|тестов.*пациент|пациент.*тестов|пар провер|проверено.*пар|сколько.*пар.*режиме') and not has('упорядоч'):tasks.append('metric')
@@ -205,7 +200,6 @@ def answer(question,tags,db):
                 else:
                     for m in names or MODELS:
                         use(mode+'.'+m+('.train' if topic=='train' else ''))
-    # Отдельный контроль полноты для смешанных запросов и доступности источников.
     if re.search(EXT,q) or 'external' in tags:notice(EXTERNAL)
     if 'missing' in tags and re.search(r'\bи\b|также|плюс|[;?].+\w',q) and not any(k in chosen for k in (EXTERNAL,NO_DATA,UNKNOWN,CLARIFY,PAIR_HELP)):
         notice(UNKNOWN)
