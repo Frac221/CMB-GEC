@@ -22,7 +22,6 @@ def check(ok, message):
 
 
 def evidence(folder):
-    # Все численные утверждения вычисляем из результатов каждой пары.
     with (folder / "comparison.csv").open(encoding="utf-8-sig", newline="") as stream:
         table = list(csv.DictReader(stream))
     data = json.loads((folder / "details.json").read_text(encoding="utf-8-sig"))
@@ -100,7 +99,6 @@ def request_json(url, payload=None):
 
 
 def explain(args, cards):
-    # Qwen выбирает только подтверждённые фразы. Его свободный текст не выводим.
     url = args.url.rstrip("/")
     available = [r["id"] for r in request_json(url+"/models")["data"]]
     model = args.model
@@ -115,7 +113,6 @@ def explain(args, cards):
               "морфологической причины ошибки). Ответ — только JSON-массив ключей. "
               "Для общего сравнения выбери contrast обоих режимов, change и metric. "
               "Для вопроса о конкретной паре выбирай её записи. Максимум 12 ключей.")
-    # В короткий контекст включаем сводку и только запрошенные пары.
     ids = set(re.findall(r"MSB-\d+", args.question.upper()))
     facts = {k:v for k,v in cards.items() if not k.split(".")[-1].isdigit()}
     if ids:
