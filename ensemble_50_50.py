@@ -23,7 +23,6 @@ MODES = {"metastases_only": "Только метастазы",
 
 
 def require(ok, message):
-    # Не используем assert для проверки данных: его можно отключить ключом -O.
     if not ok:
         raise ValueError(message)
 
@@ -35,12 +34,10 @@ def score(x):
 
 
 def credit(positive, negative):
-    # Сравниваем без округления. Порог классификации 0,5 здесь не применяется.
     return 1 if positive > negative else 0 if positive < negative else 0.5
 
 
 def indexed(rows):
-    # Порядок записей разных моделей может отличаться.
     result = {}
     for row in rows:
         key = row["positive"], row["negative"]
@@ -51,7 +48,6 @@ def indexed(rows):
 
 
 def patient_score(row, patient, field):
-    # Сначала усредняем оценки слайдов ОДНОГО пациента внутри одной модели.
     values = row["slides"][patient]
     require(values, "Нет слайдов пациента")
     value = mean(score(v) for v in values.values())
@@ -79,8 +75,6 @@ def combine(left, right):
         for patient, field in zip(key, ("positive_score", "negative_score")):
             require(x["slides"][patient].keys() == y["slides"][patient].keys(),
                     "Не совпадают тестовые слайды")
-            # Заранее заданные веса 50/50. Не оптимизируем их на тесте.
-            # Усредняются непрерывные баллы пациента, а не AUC или классы.
             pair[field] = mean((patient_score(x, patient, field),
                                 patient_score(y, patient, field)))
         pair["credit"] = credit(pair["positive_score"], pair["negative_score"])
@@ -90,7 +84,6 @@ def combine(left, right):
 
 
 def verify(result, saved):
-    # Проверяем каждую оценку и каждый зачёт, а не только итоговую метрику.
     a, b = indexed(result["pairs"]), indexed(saved["pairs"])
     require(a.keys() == b.keys(), "В эталоне другой состав пар")
     for key, row in a.items():
